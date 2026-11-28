@@ -29,3 +29,7 @@ double cmToInch(double Input) {
 double inchToCm(double Input) {
   return Input * 2.54;
 }
+
+int controlCurve(double Input, float t) {
+  return Input * (exp(-t / 10.0f) + exp((fabs(Input) - 127.0f) / 10.0f) * (1.0f - exp(-t / 10.0f))); 
+}

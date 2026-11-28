@@ -16,6 +16,7 @@
 #include "autons.h"
 #include "screen.h"
 #include "cstring"
+#include "cmath"
 
 extern int AutoEnd;
 extern int LiftPos;

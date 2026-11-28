@@ -27,7 +27,6 @@ class drive{
     void turn(double Goal,double Kd,int Timeout);
     void turn(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt);
     // 直走一段距離
-
     void goStraight(double Goal, int TimeOut);
     void goStraight(double Goal, int TimeOut, double DegTar);
     void goStraight(double Goal, double Kd, int TimeOut, double DegTar);

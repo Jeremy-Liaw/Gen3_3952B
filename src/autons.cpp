@@ -67,20 +67,67 @@ void autoStop()
 void runCase(bool isLeft) { 
     int rev = (isLeft) ? 1:-1;
     autoInit();
+    MyLift.SetLift(true,400);       // 同時升起升降機
     toggle.spinFor(forward,360,deg); // 轉 Toggle
     if(rev == 1) { // 轉到 Goal 的角度
-        MyChassis.swingLift(37,500);   
+        MyChassis.swingLift(38,800);   
     } else {
-        MyChassis.swingRight(37,500);
+        MyChassis.swingRight(-38,800);
     }
-    // MyLift.SetLift(true,200);       // 同時升起升降機
-    MyChassis.goStraight(15.5,35,700,-9999);// 走到 Goal
-    wait(2,sec);    //TODO 開爪 只放一顆 Pin 不能直接降升降機 記得開爪
-    // MyLift.SetLift(false,700);
-    MyChassis.goStraight(-5,600); // 後退一點
-    MyChassis.turn(-47,800);      // 轉到牆邊 Pin + Cup
-    MyChassis.goStraight(7,1000); // 走到牆邊
-    // 轉 Intake 吸牆邊 Pin + Cup
+    MyChassis.goStraight(16,35,1000,-9999);// 走到 Goal
+    MyLift.SetLift(false,700);
+    wait(0.7,sec);
+    Claw.spin(forward,-12,volt);
+    wait(0.5,sec);
+    MyChassis.goStraight(-5.5,1000); // 後退一點
+    Claw.stop(coast);
+    MyChassis.turn(rev * -25,800);      // 轉到牆邊 Pin + Cup
+    
+    MyChassis.goStraight(3,1000); // 走到牆邊
+    if(rev == 1) {
+        MyChassis.swingRight(-73,1000); // 頂到牆
+        Claw.spin(forward,-12,volt);
+        // wait(0.3,sec);
+
+        MyChassis.goStraight(2,1000);
+        Claw.spin(forward,12,volt);
+        wait(1,sec);
+        MyLift.SetLift(true,500);
+        MyChassis.swingRight(28,1000);         
+    } else {
+        MyChassis.swingLift(73,1000); // 頂到牆
+        MyChassis.swingLift(-28,1000);   
+    }
+    
+    
+    MyChassis.goStraight(8,1000);// 走到 Goal
+    Claw.stop(coast);
+    MyLift.SetLift(false,500);
+    Claw.spin(forward,-12,volt);
+    wait(0.5,sec);
+    MyChassis.goStraight(-8,1000);
+    Claw.stop(coast);
+    // MyChassis.turn(0,1000);
+    // MyChassis.goStraight(25,1000);
+    // MyChassis.swingLift(45,1000);
+    // MyChassis.goStraight(5,1000); // 走到線上
+    // wait(1,sec); // 吸線上 Pin + Cup
+    // MyChassis.turn(165,1000); // 轉到 Goal
+    // MyChassis.goStraight(13,1000); // 走到 Goal
+
+
+
+
+
+
+    //   之後再寫
+    // wait(1,sec); // 放 Pin + Cup
+    // MyChassis.goStraight(-12,1000);
+    // MyChassis.turn(120,1000); // 轉到線上第二顆 Pin + Cup
+    // MyChassis.goStraight(25,1000); // 走到線上第二顆 Pin + Cup
+    // wait(1,sec); // 吸線上 Pin + Cup
+    // MyChassis.turn(-100,1000); // 轉到 Goal
+    
     autoStop();
 }
 void runCase1() { // 聯隊 Goal 在左邊

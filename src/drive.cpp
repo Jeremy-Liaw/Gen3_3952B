@@ -7,15 +7,15 @@ drive::drive(motor_group LMotorInput, motor_group RMotorInput,inertial IMUInput)
   DriveIMU(IMUInput)
 {
   TurnKp = 5;
-  TurnKi = 0.1;
-  TurnKd = 30.5;
-  StraightKp = 8.5;
-  StraightKi = 0.2;
-  StraightKd = 40;
+  TurnKi = 0.15;
+  TurnKd = 38.5;
+  StraightKp = 8;
+  StraightKi = 0.05;
+  StraightKd = 30;
   StraightKc  = 0.2;
   SwingKp = 5;   
-  SwingKi = 0; 
-  SwingKd = 27;
+  SwingKi = 0.05; 
+  SwingKd = 37;
   Maxvolt = 12;
 }
 
@@ -62,7 +62,7 @@ void drive::turn(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVo
     TimeCount+=10; // 計時器增加
     if(SettleCounter > 100){ // 發現真的到目標就可以離開迴圈
       printf("success! error =  %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
-      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f\n",Kp,Ki,Kd);
+      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f, Heading = %.2f\n",Kp,Ki,Kd,DriveIMU.heading());
       printf("--------------------------------------------------\n");
       LMotor.stop(brake);
       RMotor.stop(brake);
@@ -70,7 +70,7 @@ void drive::turn(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVo
     }
     if(TimeCount >= TimeOut){ // 超時
       printf("overtime! error = %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
-      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f\n",Kp,Ki,Kd);
+      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f, Heading = %.2f\n",Kp,Ki,Kd,DriveIMU.heading());
       printf("--------------------------------------------------\n");
       LMotor.stop(brake);
       RMotor.stop(brake);
@@ -196,7 +196,7 @@ void drive::swingLift(double Goal,double Kp,double Ki,double Kd,int TimeOut,int 
     if(SettleCounter > 100){
 
       printf("success! error =  %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
-      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f\n",Kp,Ki,Kd);
+      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f, Heading = %.2f\n",Kp,Ki,Kd,DriveIMU.heading());
       printf("--------------------------------------------------\n");
       LMotor.stop(brake);
       RMotor.stop(brake);
@@ -204,7 +204,7 @@ void drive::swingLift(double Goal,double Kp,double Ki,double Kd,int TimeOut,int 
     }
     if(TimeCount >= TimeOut){ 
       printf("overtime! error = %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
-      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f\n",Kp,Ki,Kd);
+      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f, Heading = %.2f\n",Kp,Ki,Kd,DriveIMU.heading());
       printf("--------------------------------------------------\n");
       LMotor.stop(brake);
       RMotor.stop(brake);
@@ -253,7 +253,7 @@ void drive::swingRight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int
     TimeCount+=10; 
     if(SettleCounter > 100){
       printf("success! error =  %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
-      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f\n",Kp,Ki,Kd);
+      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f, Heading = %.2f\n",Kp,Ki,Kd,DriveIMU.heading());
       printf("---------------------------------------------------------------------------------\n");
       LMotor.stop(brake);
       RMotor.stop(brake);
@@ -261,7 +261,7 @@ void drive::swingRight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int
     }
     if(TimeCount >= TimeOut){ 
       printf("overtime! error = %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
-      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f\n",Kp,Ki,Kd);
+      printf("Kp = %.1f, Ki = %.3f, Kd = %.1f, Heading = %.2f\n",Kp,Ki,Kd,DriveIMU.heading());
       printf("---------------------------------------------------------------------------------\n");
       LMotor.stop(brake);
       RMotor.stop(brake);
@@ -272,11 +272,12 @@ void drive::swingRight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int
 }
 
 void drive::controlMove() {
-  double P3 = deadband(Controller.Axis3.position(),5); // -100 ~ +100
-  double P1 = deadband(Controller.Axis1.position() * 0.9,5);
+  double P3 = controlCurve(deadband(Controller.Axis3.value(),5), 0.8); // -100 ~ +100
+  double P1 = controlCurve(deadband(Controller.Axis1.value(),5), 0.8);
   LMotor.spin(fwd, toVolt(P3+P1), volt);
   RMotor.spin(fwd, toVolt(P3-P1), volt);
 }
+
 
 void drive::stop() {
   LMotor.stop(coast);

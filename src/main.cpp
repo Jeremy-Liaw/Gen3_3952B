@@ -10,7 +10,7 @@
 #include "vex.h"   
 using namespace vex;
 
-int AutoEnd = 5;
+int AutoEnd = 2;
 int AutoMode = 0;
 bool StrAuto = false;
 int LiftPos = 0; // 升降機位置
