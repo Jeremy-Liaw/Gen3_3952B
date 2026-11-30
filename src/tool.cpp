@@ -33,3 +33,13 @@ double inchToCm(double Input) {
 int controlCurve(double Input, float t) {
   return Input * (exp(-t / 10.0f) + exp((fabs(Input) - 127.0f) / 10.0f) * (1.0f - exp(-t / 10.0f))); 
 }
+
+double clamp(double input, double min, double max){
+  if(input > max){ 
+    return(max); 
+  }
+  if(input < min) { 
+    return(min); 
+  }
+  return(input);
+}

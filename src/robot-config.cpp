@@ -20,11 +20,13 @@ motor RToggle = motor(PORT9, ratio18_1, true);
 
 bumper bpAuto = bumper(Brain.ThreeWirePort.A);   // Limit Switch
 inertial IMU = inertial(PORT18);                 // Inertial 
+distance FDIS = distance(PORT16);
+distance BDIS = distance(PORT17);
 
 motor_group toggle = motor_group(LToggle, RToggle);
 
 Lift MyLift(motor_group(LLift,RLift));
-drive MyChassis( motor_group(LBMotor,LFMotor), motor_group(RBMotor,RFMotor),inertial(PORT18));
+drive MyChassis( motor_group(LBMotor,LFMotor), motor_group(RBMotor,RFMotor),inertial(PORT18),distance(PORT16),distance(PORT17));
 
 void vexcodeInit( void ) {
   // nothing to initialize

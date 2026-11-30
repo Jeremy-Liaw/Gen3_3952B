@@ -67,8 +67,8 @@ void autoStop()
 void runCase(bool isLeft) { 
     int rev = (isLeft) ? 1:-1;
     autoInit();
-    MyLift.SetLift(true,400);       // 同時升起升降機
-    toggle.spinFor(forward,360,deg); // 轉 Toggle
+    MyLift.SetLift(true,500);       
+    toggle.spinFor(forward,360,deg); // 轉 Toggle 同時升起升降機
     if(rev == 1) { // 轉到 Goal 的角度
         MyChassis.swingLift(38,800);   
     } else {
@@ -78,31 +78,36 @@ void runCase(bool isLeft) {
     MyLift.SetLift(false,700);
     wait(0.7,sec);
     Claw.spin(forward,-12,volt);
-    wait(0.5,sec);
-    MyChassis.goStraight(-5.5,1000); // 後退一點
+    wait(0.7,sec);                  
+    MyChassis.goStraight(-5.5,1000); // 後退一點再合爪
     Claw.stop(coast);
-    MyChassis.turn(rev * -25,800);      // 轉到牆邊 Pin + Cup
-    
-    MyChassis.goStraight(3,1000); // 走到牆邊
+    MyChassis.turn(rev * -25,800);      // 準備轉到牆邊swing 到 Pin + Cup
+    MyChassis.goStraight(3,1000); // 走一點
     if(rev == 1) {
         MyChassis.swingRight(-73,1000); // 頂到牆
-        Claw.spin(forward,-12,volt);
-        // wait(0.3,sec);
-
-        MyChassis.goStraight(2,1000);
         Claw.spin(forward,12,volt);
-        wait(1,sec);
-        MyLift.SetLift(true,500);
-        MyChassis.swingRight(28,1000);         
+        MyChassis.goStraight(2,800);
+        wait(0.5,sec);
+        MyLift.SetLift(true,700);
+        MyChassis.swingRight(28,1000);
+        // 如果會撞到 Goal 可以先 swing 一小段再後退轉彎直走 或 後退 轉另一個方向 swing 直接先去線旁邊再轉再疊
     } else {
         MyChassis.swingLift(73,1000); // 頂到牆
+        // Claw.spin(forward,-12,volt);
+        // wait(0.3,sec);
+        Claw.spin(forward,12,volt);
+        MyChassis.goStraight(2,800);
+        wait(0.5,sec);
+        MyLift.SetLift(true,700);
         MyChassis.swingLift(-28,1000);   
     }
     
     
-    MyChassis.goStraight(8,1000);// 走到 Goal
+    MyChassis.goStraight(20,1500);// 走到 Goal
     Claw.stop(coast);
-    MyLift.SetLift(false,500);
+    wait(0.7,sec);
+    MyLift.SetLift(false,00);
+    wait(0.7,sec);
     Claw.spin(forward,-12,volt);
     wait(0.5,sec);
     MyChassis.goStraight(-8,1000);
@@ -131,7 +136,7 @@ void runCase(bool isLeft) {
     autoStop();
 }
 void runCase1() { // 聯隊 Goal 在左邊
-    runCase(true);
+    MyChassis.turnAroundReClockwise(270,5000);
 }
 void runCase2() { // 聯隊 Goal 在右邊
     runCase(false);

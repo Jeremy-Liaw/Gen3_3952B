@@ -5,3 +5,4 @@ float toVolt(float Input);
 double cmToInch(double Input);
 double inchToCm(double Input);
 int controlCurve(double Input, float t);
+double clamp(double input, double min, double max);

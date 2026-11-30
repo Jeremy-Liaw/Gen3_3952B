@@ -16,6 +16,8 @@ extern motor RLift;
 extern motor Claw;
 extern bumper bpAuto;
 extern inertial IMU;
+extern distance FDIS;
+extern distance BDIS;
 extern motor LToggle;
 extern motor RToggle; 
 extern motor_group toggle;

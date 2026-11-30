@@ -9,6 +9,8 @@ class drive{
     motor_group LMotor;
     motor_group RMotor;
     inertial DriveIMU;
+    distance DriveFDIS;
+    distance DriveBDIS;
 
     double StraightKp;
     double StraightKi;
@@ -21,16 +23,23 @@ class drive{
     double SwingKi;
     double SwingKd;
     int Maxvolt;
-    drive(motor_group LMotorInput, motor_group RMotorInput,inertial IMUInput);//建構子
-    // 原地旋轉
+    drive(motor_group LMotorInput, motor_group RMotorInput,inertial IMUInput, distance DISFInput, distance DISBInput);//建構子
+    // 原地旋轉 Goal units = deg
     void turn(double Goal,int Timeout);
     void turn(double Goal,double Kd,int Timeout);
     void turn(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt);
-    // 直走一段距離
+    // 繞著 Goal 轉
+    void turnAroundClockwise(double Goal,int Timeout);
+    void turnAroundReClockwise(double Goal,int Timeout);
+    // 直的走一段距離 Goal units = inches
     void goStraight(double Goal, int TimeOut);
     void goStraight(double Goal, int TimeOut, double DegTar);
     void goStraight(double Goal, double Kd, int TimeOut, double DegTar);
     void goStraight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt,double DegTar);   
+    // 直走一段距離 (用距離感測器) Goal units = inches
+    void goStrDisSenser(double Goal, int TimeOut, int idx); 
+    void goStrDisSenser(double Goal, double Kd, int TimeOut, int idx);
+    void goStrDisSenser(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt, int idx);   
     // 單輪轉
     void swingLift(double Goal, int TimeOut);
     void swingLift(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt);    

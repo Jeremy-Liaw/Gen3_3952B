@@ -51,6 +51,7 @@ void autonomous(void) {
 }
 // !---------------------------------------PID測試----------------------------------------------------------
 void usercontrol(void) {
+  StrAuto = true;
   task rachetTask(rachet);
   task toggleTask(toggleSide);
   Brain.Screen.render();
