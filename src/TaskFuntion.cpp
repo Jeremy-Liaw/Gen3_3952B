@@ -7,9 +7,9 @@ int rachet() // TODO: 不要手動開合，不好用
 {
   while(1) {
     if(Controller.ButtonR2.pressing()) {
-      Claw.spin(forward, -47.5, pct);
+      Claw.spin(forward, -7, volt);
     } else if(Controller.ButtonR1.pressing() || Controller.ButtonL1.pressing()) {
-      Claw.spin(forward,100, pct);
+      Claw.spin(forward,12, volt);
     } else {
       Claw.stop(coast);
     }
@@ -56,12 +56,12 @@ int UpDownLift() {
             MyLift.DRLift.spin(forward,-1.5,volt);
         } else {
           if(Brain.Timer.time() - time0 >= TaskDirTime) {
-              LiftStar = false;
-              if(MyLift.DRLift.position(deg) < 300) {
-                  MyLift.DRLift.stop(coast);
-              } else {
-                  MyLift.DRLift.stop(hold);
-              }
+            LiftStar = false;
+            if(MyLift.DRLift.position(deg) < 300) {
+              MyLift.DRLift.stop(coast);
+            } else {
+              MyLift.DRLift.stop(hold);
+            }
           }          
         }
       } else {

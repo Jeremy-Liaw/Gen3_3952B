@@ -25,9 +25,7 @@ void Lift::controlLift() {
     }
     wait(20,msec);
 }
-void Lift::Score() {
 
-}
 void Lift::stop() {
     DRLift.stop(coast);
 }

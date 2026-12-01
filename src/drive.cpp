@@ -18,17 +18,18 @@ drive::drive(motor_group LMotorInput, motor_group RMotorInput,inertial IMUInput,
   SwingKp = 5;   
   SwingKi = 0.05; 
   SwingKd = 37;
-  Maxvolt = 12;
+  TurnMaxvolt = 12;
+  StrMaxvolt = 9;
 }
 
 void drive::turn(double Goal,int Timeout) // 多載(可以用多種方呼叫函式(分別輸入不同參數))
 {
-  turn( Goal,TurnKp,TurnKi,TurnKd,Timeout,Maxvolt);
+  turn( Goal,TurnKp,TurnKi,TurnKd,Timeout,TurnMaxvolt);
 }
-void drive::turn(double Goal,double Kd,int Timeout){ // 多載(可以用多種方呼叫函式(分別輸入不同參數))
-  turn( Goal,TurnKp,TurnKi,Kd,Timeout,Maxvolt );
+void drive::turn(double Goal,int TurnMaxvolt,int Timeout){ // 多載(可以用多種方呼叫函式(分別輸入不同參數))
+  turn( Goal,TurnKp,TurnKi,TurnKd,Timeout,TurnMaxvolt );
 }
-void drive::turn(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt){
+void drive::turn(double Goal,double Kp,double Ki,double Kd,int TimeOut,int TurnMaxvolt){
   double LastError = 0; // 上次誤差
   double AddError = 0;  //累積誤差
   int SettleCounter = 0; // 判斷到目標時間
@@ -49,8 +50,8 @@ void drive::turn(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVo
       AddError = 0;
     }
     double Speed = (Error * Kp + (Error - LastError) * Kd + AddError * Ki) * 12 / 100; // 計算速度
-    if(Speed > MaxVolt)Speed = MaxVolt; // 限速
-    if(Speed <-MaxVolt)Speed =-MaxVolt;
+    if(Speed > TurnMaxvolt)Speed = TurnMaxvolt; // 限速
+    if(Speed <-TurnMaxvolt)Speed =-TurnMaxvolt;
 
     LastError = Error;
     LMotor.spin(forward, Speed,volt);
@@ -118,17 +119,17 @@ void drive::turnAroundReClockwise(double Goal,int Timeout) {
 // 如果 DegTaar 填入 -9999 代表不改變角度，保持原本的角度
 void drive::goStraight(double Goal, int TimeOut) // 加上 drive 可以把在 class 內宣告過的方法在外面編輯 (畫面更節儉)
 {
-  goStraight(Goal,StraightKp,StraightKi,StraightKd,TimeOut,Maxvolt,-9999);
+  goStraight(Goal,StraightKp,StraightKi,StraightKd,TimeOut,StrMaxvolt,-9999);
 }
 void drive::goStraight(double Goal, int TimeOut, double DegTar)
 {
-  goStraight(Goal,StraightKp,StraightKi,StraightKd,TimeOut,Maxvolt,DegTar);
+  goStraight(Goal,StraightKp,StraightKi,StraightKd,TimeOut,StrMaxvolt,DegTar);
 }
-void drive::goStraight(double Goal,double Kd,int TimeOut,double DegTar)
+void drive::goStraight(double Goal,int StrMaxvolt,int TimeOut,double DegTar)
 {
-  goStraight(Goal,StraightKp,StraightKi,Kd,TimeOut,Maxvolt,DegTar);
+  goStraight(Goal,StraightKp,StraightKi,StraightKd,TimeOut,StrMaxvolt,DegTar);
 }
-void drive::goStraight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt,double DegTar)
+void drive::goStraight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int StrMaxvolt,double DegTar)
 {
   double AddError = 0; // 累積誤差
   double LastError = 0; // 上次誤差
@@ -160,8 +161,8 @@ void drive::goStraight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int
       AddError = 0;
     }
     double Speed = (Error * Kp + AddError * Ki + (Error - LastError) * Kd) * 12 / 100;
-    if(Speed > MaxVolt) Speed = MaxVolt; // 限速
-    if(Speed <-MaxVolt) Speed =-MaxVolt;
+    if(Speed > StrMaxvolt) Speed = StrMaxvolt; // 限速
+    if(Speed <-StrMaxvolt) Speed =-StrMaxvolt;
     LastError = Error;
     RMotor.spin(forward,Speed - Correction,volt);
     LMotor.spin(forward,Speed + Correction,volt);
@@ -191,13 +192,13 @@ void drive::goStraight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int
 
 void drive::goStrDisSenser(double Goal, int TimeOut, int idx) // 加上 drive 可以把在 class 內宣告過的方法在外面編輯 (畫面更節儉)
 {
-  goStrDisSenser(Goal,StraightKp,StraightKi,StraightKd,TimeOut,Maxvolt,idx);
+  goStrDisSenser(Goal,StraightKp,StraightKi,StraightKd,TimeOut,StrMaxvolt,idx);
 }
 void drive::goStrDisSenser(double Goal,double Kd,int TimeOut, int idx)
 {
-  goStrDisSenser(Goal,StraightKp,StraightKi,Kd,TimeOut,Maxvolt,idx);
+  goStrDisSenser(Goal,StraightKp,StraightKi,Kd,TimeOut,StrMaxvolt,idx);
 }
-void drive::goStrDisSenser(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt, int idx)
+void drive::goStrDisSenser(double Goal,double Kp,double Ki,double Kd,int TimeOut,int StrMaxvolt, int idx)
 {
   double AddError = 0; // 累積誤差
   double LastError = 0; // 上次誤差
@@ -228,8 +229,8 @@ void drive::goStrDisSenser(double Goal,double Kp,double Ki,double Kd,int TimeOut
     }
     double Speed = (Error * Kp + AddError * Ki + (Error - LastError) * Kd) * 12 / 100;
     if(idx == 2) Speed *= -1;
-    if(Speed > MaxVolt) Speed = MaxVolt; // 限速
-    if(Speed <-MaxVolt) Speed =-MaxVolt;
+    if(Speed > StrMaxvolt) Speed = StrMaxvolt; // 限速
+    if(Speed <-StrMaxvolt) Speed =-StrMaxvolt;
     LastError = Error;
     RMotor.spin(forward,Speed - Correction,volt);
     LMotor.spin(forward,Speed + Correction,volt);
@@ -259,9 +260,9 @@ void drive::goStrDisSenser(double Goal,double Kp,double Ki,double Kd,int TimeOut
 
 void drive::swingLift(double Goal, int TimeOut) 
 {
-  swingLift(Goal,SwingKp,SwingKi,SwingKd,TimeOut,Maxvolt);
+  swingLift(Goal,SwingKp,SwingKi,SwingKd,TimeOut,TurnMaxvolt);
 }
-void drive::swingLift(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt) 
+void drive::swingLift(double Goal,double Kp,double Ki,double Kd,int TimeOut,int TurnMaxvolt) 
 {
   double LastError = 0; 
   double AddError = 0;  
@@ -282,8 +283,8 @@ void drive::swingLift(double Goal,double Kp,double Ki,double Kd,int TimeOut,int 
       AddError = 0;
     }
     double Speed = (Error * Kp + (Error - LastError) * Kd + AddError * Ki) * 12 / 100; 
-    if(Speed > MaxVolt)Speed = MaxVolt; 
-    if(Speed <-MaxVolt)Speed =-MaxVolt;
+    if(Speed > TurnMaxvolt)Speed = TurnMaxvolt; 
+    if(Speed <-TurnMaxvolt)Speed =-TurnMaxvolt;
 
     LastError = Error;
     LMotor.spin(forward,Speed,volt);
@@ -313,9 +314,9 @@ void drive::swingLift(double Goal,double Kp,double Ki,double Kd,int TimeOut,int 
 }
 void drive::swingRight(double Goal, int TimeOut) 
 {
-  swingRight(Goal,SwingKp,SwingKi,SwingKd,TimeOut,Maxvolt);
+  swingRight(Goal,SwingKp,SwingKi,SwingKd,TimeOut,TurnMaxvolt);
 }
-void drive::swingRight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt) 
+void drive::swingRight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int TurnMaxvolt) 
 {
   double LastError = 0; 
   double AddError = 0;  
@@ -336,8 +337,8 @@ void drive::swingRight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int
       AddError = 0;
     }
     double Speed = (Error * Kp + (Error - LastError) * Kd + AddError * Ki) * 12 / 100; 
-    if(Speed > MaxVolt)Speed = MaxVolt; 
-    if(Speed <-MaxVolt)Speed =-MaxVolt;
+    if(Speed > TurnMaxvolt)Speed = TurnMaxvolt; 
+    if(Speed <-TurnMaxvolt)Speed =-TurnMaxvolt;
 
     LastError = Error;
     LMotor.stop(hold);
@@ -367,14 +368,17 @@ void drive::swingRight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int
 
 void drive::controlMove() {
   double P3 = controlCurve(deadband(Controller.Axis3.value(),5), 0.8); // -100 ~ +100
-  double P2 = controlCurve(deadband(Controller.Axis2.value(),5), 0.8);
-  // double LSpeed = toVolt(P3+P1);
-  // double RSpeed = toVolt(P3-P1);
-  double LSpeed = toVolt(P3);
-  double RSpeed = toVolt(P2);
+  double P1 = controlCurve(deadband(Controller.Axis1.value(),5), 1);
+  double LSpeed = toVolt(P3+P1);
+  double RSpeed = toVolt(P3-P1);
   // printf("Lift pos = %.2f\n",MyLift.DRLift.position(deg));
   if(MyLift.DRLift.position(deg) > 1500) {// 最高 2400
     double val = 7.5;
+    LSpeed = clamp(LSpeed,-val,val);
+    RSpeed = clamp(RSpeed,-val,val);
+  }
+  if(Controller.ButtonR1.pressing()) {
+    double val = 5.5;
     LSpeed = clamp(LSpeed,-val,val);
     RSpeed = clamp(RSpeed,-val,val);
   }
