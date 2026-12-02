@@ -12,24 +12,24 @@ drive::drive(motor_group LMotorInput, motor_group RMotorInput,inertial IMUInput,
   TurnKi = 0.15;
   TurnKd = 38.5;
   StraightKp = 8;
-  StraightKi = 0.01;
+  StraightKi = 0.005;
   StraightKd = 30;
   StraightKc  = 0.2;
   SwingKp = 5;   
-  SwingKi = 0.05; 
+  SwingKi = 0.07; 
   SwingKd = 37;
   TurnMaxvolt = 12;
-  StrMaxvolt = 9;
+  StrMaxvolt = 10;
 }
 
 void drive::turn(double Goal,int Timeout) // 多載(可以用多種方呼叫函式(分別輸入不同參數))
 {
   turn( Goal,TurnKp,TurnKi,TurnKd,Timeout,TurnMaxvolt);
 }
-void drive::turn(double Goal,int TurnMaxvolt,int Timeout){ // 多載(可以用多種方呼叫函式(分別輸入不同參數))
-  turn( Goal,TurnKp,TurnKi,TurnKd,Timeout,TurnMaxvolt );
+void drive::turn(double Goal,int Maxvolt,int Timeout){ // 多載(可以用多種方呼叫函式(分別輸入不同參數))
+  turn( Goal,TurnKp,TurnKi,TurnKd,Timeout,Maxvolt );
 }
-void drive::turn(double Goal,double Kp,double Ki,double Kd,int TimeOut,int TurnMaxvolt){
+void drive::turn(double Goal,double Kp,double Ki,double Kd,int TimeOut,int Maxvolt){
   double LastError = 0; // 上次誤差
   double AddError = 0;  //累積誤差
   int SettleCounter = 0; // 判斷到目標時間
@@ -50,8 +50,8 @@ void drive::turn(double Goal,double Kp,double Ki,double Kd,int TimeOut,int TurnM
       AddError = 0;
     }
     double Speed = (Error * Kp + (Error - LastError) * Kd + AddError * Ki) * 12 / 100; // 計算速度
-    if(Speed > TurnMaxvolt)Speed = TurnMaxvolt; // 限速
-    if(Speed <-TurnMaxvolt)Speed =-TurnMaxvolt;
+    if(Speed > Maxvolt)Speed = Maxvolt; // 限速
+    if(Speed <-Maxvolt)Speed =-Maxvolt;
 
     LastError = Error;
     LMotor.spin(forward, Speed,volt);
@@ -81,16 +81,25 @@ void drive::turn(double Goal,double Kp,double Ki,double Kd,int TimeOut,int TurnM
 
 void drive::turnAroundClockwise(double Goal,int Timeout) {
   double omega = M_PI / 100.0;
-  int SettleCounter = 0;
+  int TimeCount = 0;
+  printf("--------------------------------------------------\n");
+  printf("Clockwise to Goal = %.2f Deg\n",Goal);
   while(1) {
       double t = Brain.Timer.time(msec);
-      double Error = Goal - DriveIMU.heading(deg);
+      double Error = fmod((Goal - DriveIMU.heading(deg) + 360),360);
       MyChassis.LMotor.spin(forward,8,volt);
-      MyChassis.RMotor.spin(forward,2*sin(t*omega) - 2,volt); // -3
-      if(fabs(Error) < 5) {
+      MyChassis.RMotor.spin(forward,2*sin(t*omega) - 2,volt); 
+      TimeCount+=10;
+      if(Error < 5 || Error > 350) {
+        printf("success! error =  %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
+        printf("Heading = %.2f\n",DriveIMU.heading());
+        printf("--------------------------------------------------\n");
         break;
       }
-      if(SettleCounter >= Timeout) {
+      if(TimeCount >= Timeout) {
+        printf("overtime! error = %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
+        printf("Heading = %.2f\n",DriveIMU.heading());
+        printf("--------------------------------------------------\n");
         break;
       }
       wait(10,msec);
@@ -99,16 +108,62 @@ void drive::turnAroundClockwise(double Goal,int Timeout) {
 }
 void drive::turnAroundReClockwise(double Goal,int Timeout) {
   double omega = M_PI / 100.0;
-  int SettleCounter = 0;
+  int TimeCount = 0;
+  printf("--------------------------------------------------\n");
+  printf("ReClockwise to Goal = %.2f Deg\n",Goal);
+  while(1) {
+      double t = Brain.Timer.time(msec);
+      double Error = fmod((DriveIMU.heading(deg) - Goal + 360),360);
+      MyChassis.RMotor.spin(forward,8,volt);
+      MyChassis.LMotor.spin(forward,2*sin(t*omega) - 2,volt); 
+      TimeCount+=10;
+      if(Error < 5 || Error > 350) {
+        printf("success! error =  %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
+        printf("Heading = %.2f\n",DriveIMU.heading());
+        printf("--------------------------------------------------\n");
+        break;
+      }
+      if(TimeCount >= Timeout) {
+        printf("overtime! error = %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
+        printf("Heading = %.2f\n",DriveIMU.heading());
+        printf("--------------------------------------------------\n");
+        break;
+      }
+      wait(10,msec);
+  }
+  MyChassis.turn(Goal,400);
+}
+void drive::turnAroundShort(double Goal,int Timeout) {
+  double omega = M_PI / 100.0;
+  int TimeCount = 0;
+  printf("--------------------------------------------------\n");
+  printf("ReClockwise to Goal = %.2f Deg\n",Goal);
   while(1) {
       double t = Brain.Timer.time(msec);
       double Error = Goal - DriveIMU.heading(deg);
-      MyChassis.RMotor.spin(forward,8,volt);
-      MyChassis.LMotor.spin(forward,2*sin(t*omega) - 2,volt); // -3
-      if(fabs(Error) < 5) {
+      Error = to180(Error);
+      double LSpeed = 0;
+      double RSpeed = 0;  
+      if(Error > 0) { // 
+        LSpeed = 8;
+        RSpeed = 2*sin(t*omega) - 2;
+      } else {
+        RSpeed = 8;
+        LSpeed = 2*sin(t*omega) - 2;
+      }
+      MyChassis.RMotor.spin(forward,RSpeed,volt); // 逆時針
+      MyChassis.LMotor.spin(forward,LSpeed,volt); 
+      TimeCount+=10;
+      if(fabs(Error) < 1) {
+        printf("success! error =  %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
+        printf("Heading = %.2f\n",DriveIMU.heading());
+        printf("--------------------------------------------------\n");
         break;
       }
-      if(SettleCounter >= Timeout) {
+      if(TimeCount >= Timeout) {
+        printf("overtime! error = %.2f Deg,spend %.1f s\n",Error,TimeCount/1000.0);
+        printf("Heading = %.2f\n",DriveIMU.heading());
+        printf("--------------------------------------------------\n");
         break;
       }
       wait(10,msec);
@@ -125,11 +180,11 @@ void drive::goStraight(double Goal, int TimeOut, double DegTar)
 {
   goStraight(Goal,StraightKp,StraightKi,StraightKd,TimeOut,StrMaxvolt,DegTar);
 }
-void drive::goStraight(double Goal,int StrMaxvolt,int TimeOut,double DegTar)
+void drive::goStraight(double Goal,int Maxvolt,int TimeOut,double DegTar)
 {
-  goStraight(Goal,StraightKp,StraightKi,StraightKd,TimeOut,StrMaxvolt,DegTar);
+  goStraight(Goal,StraightKp,StraightKi,StraightKd,TimeOut,Maxvolt,DegTar);
 }
-void drive::goStraight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int StrMaxvolt,double DegTar)
+void drive::goStraight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int Maxvolt,double DegTar)
 {
   double AddError = 0; // 累積誤差
   double LastError = 0; // 上次誤差
@@ -161,8 +216,8 @@ void drive::goStraight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int
       AddError = 0;
     }
     double Speed = (Error * Kp + AddError * Ki + (Error - LastError) * Kd) * 12 / 100;
-    if(Speed > StrMaxvolt) Speed = StrMaxvolt; // 限速
-    if(Speed <-StrMaxvolt) Speed =-StrMaxvolt;
+    if(Speed > Maxvolt) Speed = Maxvolt; // 限速
+    if(Speed <-Maxvolt) Speed =-Maxvolt;
     LastError = Error;
     RMotor.spin(forward,Speed - Correction,volt);
     LMotor.spin(forward,Speed + Correction,volt);
@@ -194,11 +249,11 @@ void drive::goStrDisSenser(double Goal, int TimeOut, int idx) // 加上 drive �
 {
   goStrDisSenser(Goal,StraightKp,StraightKi,StraightKd,TimeOut,StrMaxvolt,idx);
 }
-void drive::goStrDisSenser(double Goal,double Kd,int TimeOut, int idx)
+void drive::goStrDisSenser(double Goal,int Maxvolt,int TimeOut, int idx)
 {
-  goStrDisSenser(Goal,StraightKp,StraightKi,Kd,TimeOut,StrMaxvolt,idx);
+  goStrDisSenser(Goal,StraightKp,StraightKi,StraightKd,TimeOut,Maxvolt,idx);
 }
-void drive::goStrDisSenser(double Goal,double Kp,double Ki,double Kd,int TimeOut,int StrMaxvolt, int idx)
+void drive::goStrDisSenser(double Goal,double Kp,double Ki,double Kd,int TimeOut,int Maxvolt, int idx)
 {
   double AddError = 0; // 累積誤差
   double LastError = 0; // 上次誤差
@@ -207,8 +262,8 @@ void drive::goStrDisSenser(double Goal,double Kp,double Ki,double Kd,int TimeOut
   double KeepDeg = DriveIMU.heading(); 
   printf("--------------------------------------------------\n");
   printf("go to dis(senser) = %.2f Inch\n",Goal);
-  while(true){
-    double DisVal = 0;
+  double DisVal = 0;
+  while(true){  
     if(idx == 0) {
       return;
     } else if(idx == 1) {
@@ -220,7 +275,7 @@ void drive::goStrDisSenser(double Goal,double Kp,double Ki,double Kd,int TimeOut
     double HeadingError = KeepDeg - DriveIMU.heading();
     HeadingError = to180(HeadingError); 
     double Correction = HeadingError * StraightKc; 
-    if(fabs(Error) < 2) { 
+    if(fabs(Error) < 1) { 
       AddError += Error;
     } else if((Error > 0 && LastError < 0) || (Error < 0 && LastError > 0)){ 
       AddError = 0;
@@ -229,8 +284,8 @@ void drive::goStrDisSenser(double Goal,double Kp,double Ki,double Kd,int TimeOut
     }
     double Speed = (Error * Kp + AddError * Ki + (Error - LastError) * Kd) * 12 / 100;
     if(idx == 2) Speed *= -1;
-    if(Speed > StrMaxvolt) Speed = StrMaxvolt; // 限速
-    if(Speed <-StrMaxvolt) Speed =-StrMaxvolt;
+    if(Speed > Maxvolt) Speed = Maxvolt; // 限速
+    if(Speed <-Maxvolt) Speed =-Maxvolt;
     LastError = Error;
     RMotor.spin(forward,Speed - Correction,volt);
     LMotor.spin(forward,Speed + Correction,volt);
@@ -262,14 +317,14 @@ void drive::swingLift(double Goal, int TimeOut)
 {
   swingLift(Goal,SwingKp,SwingKi,SwingKd,TimeOut,TurnMaxvolt);
 }
-void drive::swingLift(double Goal,double Kp,double Ki,double Kd,int TimeOut,int TurnMaxvolt) 
+void drive::swingLift(double Goal,double Kp,double Ki,double Kd,int TimeOut,int Maxvolt) 
 {
   double LastError = 0; 
   double AddError = 0;  
   int SettleCounter = 0; 
   int TimeCount = 0; 
+  printf("--------------------------------------------------\n");
   printf("swingLift Goal = %.2f Deg\n",Goal);
-  printf("-------------------------\n");
   while(true){
     double Error = Goal - DriveIMU.heading(); 
     Error = to180(Error); 
@@ -283,8 +338,8 @@ void drive::swingLift(double Goal,double Kp,double Ki,double Kd,int TimeOut,int 
       AddError = 0;
     }
     double Speed = (Error * Kp + (Error - LastError) * Kd + AddError * Ki) * 12 / 100; 
-    if(Speed > TurnMaxvolt)Speed = TurnMaxvolt; 
-    if(Speed <-TurnMaxvolt)Speed =-TurnMaxvolt;
+    if(Speed > Maxvolt)Speed = Maxvolt; 
+    if(Speed <-Maxvolt)Speed =-Maxvolt;
 
     LastError = Error;
     LMotor.spin(forward,Speed,volt);
@@ -316,14 +371,14 @@ void drive::swingRight(double Goal, int TimeOut)
 {
   swingRight(Goal,SwingKp,SwingKi,SwingKd,TimeOut,TurnMaxvolt);
 }
-void drive::swingRight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int TurnMaxvolt) 
+void drive::swingRight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int Maxvolt) 
 {
   double LastError = 0; 
   double AddError = 0;  
   int SettleCounter = 0; 
   int TimeCount = 0; 
+  printf("--------------------------------------------------\n");
   printf("swingRight Goal = %.2f Deg\n",Goal);
-  printf("-------------------------\n");
   while(true){
     double Error = Goal - DriveIMU.heading(); 
     Error = to180(Error); 
@@ -337,8 +392,8 @@ void drive::swingRight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int
       AddError = 0;
     }
     double Speed = (Error * Kp + (Error - LastError) * Kd + AddError * Ki) * 12 / 100; 
-    if(Speed > TurnMaxvolt)Speed = TurnMaxvolt; 
-    if(Speed <-TurnMaxvolt)Speed =-TurnMaxvolt;
+    if(Speed > Maxvolt)Speed = Maxvolt; 
+    if(Speed <-Maxvolt)Speed =-Maxvolt;
 
     LastError = Error;
     LMotor.stop(hold);

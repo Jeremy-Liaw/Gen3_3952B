@@ -210,7 +210,7 @@ void  brainScreen(int AutoMode) {
   Brain.Screen.setFillColor(black);
   Brain.Screen.drawRectangle(161, 125, 48, 32);
   drawTeamGoal(41,125,1,false);// 
-  if(AutoMode == 4) {
+  if(AutoMode == 2) {
     drawTeamGoal(161,125,1,false);
     Brain.Screen.printAt(95,145,"Skill ");
     Brain.Screen.setPenColor(white);

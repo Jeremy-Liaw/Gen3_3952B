@@ -32,14 +32,15 @@ class drive{
     // 繞著 Goal 轉
     void turnAroundClockwise(double Goal,int Timeout);
     void turnAroundReClockwise(double Goal,int Timeout);
+    void turnAroundShort(double Goal,int Timeout);
     // 直的走一段距離 Goal units = inches
     void goStraight(double Goal, int TimeOut);
     void goStraight(double Goal, int TimeOut, double DegTar);
     void goStraight(double Goal,int Maxvolt, int TimeOut, double DegTar);
     void goStraight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt,double DegTar);   
-    // 直走一段距離 (用距離感測器) Goal units = inches
+    // 直走一段距離 (用距離感測器) Goal units = inches 車頭 idx = 1 車尾 idx = 2
     void goStrDisSenser(double Goal, int TimeOut, int idx); 
-    void goStrDisSenser(double Goal, double Kd, int TimeOut, int idx);
+    void goStrDisSenser(double Goal,int Maxvolt, int TimeOut, int idx);
     void goStrDisSenser(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt, int idx);   
     // 單輪轉
     void swingLift(double Goal, int TimeOut);
