@@ -49,20 +49,23 @@ void autonomous(void) {
       break;
   }
 }
-// !---------------------------------------PID測試----------------------------------------------------------
+
 void usercontrol(void) {
   StrAuto = true;
-  task rachetTask(rachet);
-  task toggleTask(toggleSide);
+  bool first = true;
   Brain.Screen.render();
   while (1) {
+    if(first && Controller.ButtonA.pressing()) {
+      first = false;
+      runCase();
+    }
     MyChassis.controlMove(); // 底盤遙控  之後要加遙控曲線
     MyLift.controlLift();
     wait(20, msec);
   }
 
 }
-// !---------------------------------------PID測試----------------------------------------------------------
+
 int main() {
   Competition.autonomous(autonomous);
   Competition.drivercontrol(usercontrol);

@@ -24,6 +24,7 @@ class drive{
     double SwingKd;
     int TurnMaxvolt;
     int StrMaxvolt;
+
     drive(motor_group LMotorInput, motor_group RMotorInput,inertial IMUInput, distance DISFInput, distance DISBInput);//建構子
     // 原地旋轉 Goal units = deg
     void turn(double Goal,int Timeout);
@@ -38,6 +39,9 @@ class drive{
     void goStraight(double Goal, int TimeOut, double DegTar);
     void goStraight(double Goal,int Maxvolt, int TimeOut, double DegTar);
     void goStraight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int MaxVolt,double DegTar);   
+    // 差速輪轉
+    void Differential(int RVolt, int LVolt, int TimeOut);
+    void Differential(int RVolt, int LVolt, int idx, float Goal, int TimeOut);
     // 直走一段距離 (用距離感測器) Goal units = inches 車頭 idx = 1 車尾 idx = 2
     void goStrDisSenser(double Goal, int TimeOut, int idx); 
     void goStrDisSenser(double Goal,int Maxvolt, int TimeOut, int idx);

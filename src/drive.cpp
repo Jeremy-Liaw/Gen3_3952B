@@ -245,6 +245,42 @@ void drive::goStraight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int
   }
 }
 
+void drive::Differential(int RVolt, int LVolt, int TimeOut) {
+  Differential( RVolt,  LVolt,  0,  0,  TimeOut);
+}
+void drive::Differential(int RVolt, int LVolt, int idx, float Goal, int TimeOut) {
+  int TimeCount = 0;
+  float DisVal = 0;
+  while(TimeCount < TimeOut) {
+    if(idx == 1) {
+      DisVal = DriveFDIS.objectDistance(inches);
+      float Error = Goal - DisVal;
+      if(fabs(Error) < 1) {
+        break;
+      }
+    }
+    else if (idx == 2) {
+      DisVal = DriveBDIS.objectDistance(inches);
+      float Error = Goal - DisVal;
+      if(fabs(Error) < 1) {
+        break;
+      }
+    }
+    MyChassis.RMotor.spin(forward, RVolt, volt);
+    MyChassis.LMotor.spin(forward, LVolt, volt);
+    wait(10, msec);
+    TimeCount += 10;
+  }
+}
+/*
+
+  MyChassis.RMotor.spin(forward,-10,volt);
+  MyChassis.LMotor.spin(forward,-7,volt);
+  waitUntil(MyChassis.DriveBDIS.objectDistance(inches) < 3.5);
+
+
+*/
+
 void drive::goStrDisSenser(double Goal, int TimeOut, int idx) // 加上 drive 可以把在 class 內宣告過的方法在外面編輯 (畫面更節儉)
 {
   goStrDisSenser(Goal,StraightKp,StraightKi,StraightKd,TimeOut,StrMaxvolt,idx);
@@ -432,11 +468,11 @@ void drive::controlMove() {
     LSpeed = clamp(LSpeed,-val,val);
     RSpeed = clamp(RSpeed,-val,val);
   }
-  if(Controller.ButtonR1.pressing()) {
-    double val = 5.5;
-    LSpeed = clamp(LSpeed,-val,val);
-    RSpeed = clamp(RSpeed,-val,val);
-  }
+  // if(Controller.ButtonR1.pressing()) {
+  //   double val = 5.5;
+  //   LSpeed = clamp(LSpeed,-val,val);
+  //   RSpeed = clamp(RSpeed,-val,val);
+  // }
   LMotor.spin(fwd, LSpeed, volt);
   RMotor.spin(fwd, RSpeed, volt);
 }

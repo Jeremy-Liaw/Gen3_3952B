@@ -1,7 +1,10 @@
 #pragma once
 
 // class drive;
-void runCase(bool isLeft);
+void autoInit();
+void autoStop();
+
+void runCase();
 void runCase1();
 void runCase2();
 void runCase3();
