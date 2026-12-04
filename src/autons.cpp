@@ -219,7 +219,7 @@ void skills() {
     // 後退夾線上 Pin + Cup 1
     MyChassis.goStraight(-7,700);   
     Claw.stop(coast);
-    MyLift.SetLift(false,300); // 升降機 到底
+    MyLift.SetLift(false,500); // 升降機 到底
     MyChassis.turn(-58.5,600);
     Claw.spin(forward,12,volt);
     MyChassis.goStraight(19,6,900,-9999); // 吸到 Pin + Cup 1
@@ -251,41 +251,39 @@ void skills() {
     MyChassis.goStraight(-5,600);
     MyLift.SetLift(false,1000); // 升降機 到底
     Claw.stop(coast); 
-    MyChassis.swingLift(135,1000); 
+    MyChassis.swingLift(135,900); 
     MyChassis.goStraight(14.5,5,900,-9999);
     MyChassis.swingRight(125,500); 
     Claw.spin(forward,12,volt);
     MyChassis.goStraight(3.5,7,800,-9999); // 吸到 Pin + Cup 4
     //! Goal 1-4
-    MyChassis.turn(145,700);
-    MyLift.SetLift(true,1000); // 升降機 抬高
+    // MyChassis.turn(145,700);
+    MyLift.SetLift(true,1100); // 升降機 抬高
+    MyChassis.goStraight(-16,1000);    // MyChassis.goStraight(-8.5,600);
+    MyChassis.turn(180,600);
     Claw.stop(coast);
-    MyChassis.goStraight(-8.5,600);
-    MyChassis.turn(210,600);
     MyChassis.goStraight(10,5,1000,-9999);// 走到 Goal 4
-    MyLift.SetLift(false,450); // 升降機 下降
+    MyLift.SetLift(false,3000); // 升降機 下降
     MyChassis.turnAroundReClockwise(180,1100); // 對齊 4
     // 夾 Loader Pin + Cup
+    wait(0.3,sec); 
     Claw.spin(forward,-12,volt);
-
-    MyLift.SetLift(false,1500); // 升降機 到底
-    wait(0.2,sec); 
     // 吸 Loader Pin + Cup
     MyChassis.goStrDisSenser(9.5,6,2000,2); // 後 對齊
     //! Goal 1-5
     Claw.stop(coast);
-    MyLift.SetLift(false,400); // 升降機 到底
+    MyLift.SetLift(false,1000); // 升降機 到底
     MyChassis.turn(90,1000);
     Claw.spin(forward,12,volt);
     MyChassis.goStrDisSenser(8,6,1000,1);   // 吸到 Loader Pin + Cup
     wait(0.5,sec);
-    MyLift.SetLift(true,300);
+    MyLift.SetLift(true,500);
     MyChassis.goStrDisSenser(17.5,6,1000,1);
     Claw.stop(coast);
     MyChassis.turn(180,1000);
     MyLift.SetLift(true,1000); // 升降機 抬高
     MyChassis.goStraight(27,5,1500,-9999);  // 放到 Goal
-    MyLift.SetLift(false,700); // 升降機 下降
+    MyLift.SetLift(false,800); // 升降機 下降
     MyChassis.turnAroundShort(180,1000);
     wait(0.6,sec);
     Claw.spin(forward,-12,volt);
@@ -295,7 +293,7 @@ void skills() {
     MyChassis.goStrDisSenser(9.7,6,2000,2); 
     Claw.stop(coast);
     MyChassis.turn(90,1000);
-    MyLift.SetLift(false,400); // 升降機 到底 
+    MyLift.SetLift(false,500); // 升降機 到底 
     Claw.spin(forward,12,volt);
     MyChassis.goStrDisSenser(8,6,1000,1); // 吸到 Loader Pin 
     wait(0.5,sec);
@@ -311,7 +309,7 @@ void skills() {
     wait(0.1,sec);
     //! Goal 2-2
     MyChassis.goStrDisSenser(18,7,1000,2);
-    MyLift.SetLift(false,400); // 升降機 到底 
+    MyLift.SetLift(false,500); // 升降機 到底 
     Claw.stop(coast);
     MyChassis.turn(57.5,1000);
     Claw.spin(forward,12,volt);
@@ -330,7 +328,7 @@ void skills() {
     wait(0.2,sec);
     //! Goal 2-3
     MyChassis.goStrDisSenser(18,6,1000,2);
-    MyLift.SetLift(false,500); // 升降機 到底 
+    MyLift.SetLift(false,600); // 升降機 到底 
     Claw.stop(coast);
     MyChassis.turn(57.5,1000);
     Claw.spin(forward,12,volt);
@@ -340,7 +338,7 @@ void skills() {
     MyLift.SetLift(true,700); // 升降機 抬高    
     MyChassis.turn(-90,1000);
     Claw.stop(coast);
-    MyChassis.goStraight(20.5,6,1000,-9999); // 到 Goal
+    MyChassis.goStraight(20.5,5,1000,-9999); // 到 Goal
     MyLift.SetLift(false,700); // 升降機 下降
     wait(0.5,sec);
     MyChassis.turnAroundShort(270,1000);
@@ -356,18 +354,18 @@ void skills() {
     MyChassis.goStrDisSenser(6.5,6,1000,1); // 吸到 Loader Pin 
     wait(0.5,sec);
     MyChassis.goStraight(-11.5,6,1000,-9999);
-    MyLift.SetLift(true,1000); // 升降機 抬高    
+    MyLift.SetLift(true,1200); // 升降機 抬高    
     MyChassis.turn(-90,1000);
     Claw.stop(coast);
     MyChassis.goStraight(20.5,5,1000,-9999); // 到 Goal
-    MyLift.SetLift(false,1200); // 升降機 下降
+    MyLift.SetLift(false,2000); // 升降機 下降
     wait(0.5,sec);
     MyChassis.turnAroundShort(270,1000);
     wait(0.2,sec);
     Claw.spin(forward,-12,volt); 
     wait(0.2,sec);
     //! Goal 2-5
-    MyLift.SetLift(false,1400); // 升降機 到底      
+    MyLift.SetLift(false,2000); // 升降機 到底      
     MyChassis.goStrDisSenser(18,7,1000,2);
     Claw.stop(coast);
     MyChassis.turn(57.5,1000);
@@ -376,23 +374,22 @@ void skills() {
     wait(0.5,sec);
     MyChassis.LMotor.spin(forward,-5,volt);
     MyChassis.RMotor.spin(forward,-5,volt);
-    wait(0.1,sec);
+    wait(0.07,sec);
     MyChassis.stop();
-    MyChassis.turn(97.5,1000);
-    MyLift.SetLift(true,1100); // 升降機 抬高    
+    MyChassis.turn(98,1000);
+    MyLift.SetLift(true,1250); // 升降機 抬高    
     Claw.stop(coast);
-    MyChassis.goStraight(-45,5,13000,97.5); // 到 Goal
+    MyChassis.goStraight(-45,6,13000,97.5); // 到 Goal
     MyChassis.turn(125,1000);
-    MyChassis.goStraight(15,5,1000,-9999);
-    MyLift.SetLift(false,500); // 升降機 下降    
+    MyChassis.goStraight(15,5,700,-9999);
+    MyLift.SetLift(false,600); // 升降機 下降    
     wait(0.6,sec);   
     //! 轉 Toggle 到中間
     Claw.spin(forward,-12,volt); 
-    MyChassis.Differential(-10,-7,2,3.5,1500);
-    MyLift.SetLift(false,500);
+    MyChassis.Differential(-10,-7,2,3.5,1000);
+    MyLift.SetLift(false,3000);
     wait(0.5,sec);
-    MyLift.SetLift(false,2000);
-    MyChassis.goStraight(50,10,2000,180);
+    MyChassis.goStraight(60,12,2000,180);
     float AutoTime = (Brain.Timer.time() - time0) / 1000.0;
     printf("AutoTime = %.2f\n",AutoTime);
     autoStop();

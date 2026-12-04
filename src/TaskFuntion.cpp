@@ -55,7 +55,7 @@ int UpDownLift() {
           if(TaskDir)
             MyLift.DRLift.spin(forward,12,volt);
           else
-            MyLift.DRLift.spin(forward,-1.5,volt);
+            MyLift.DRLift.spin(forward,-1.7,volt);
         } else {
           if(Brain.Timer.time() - time0 >= TaskDirTime) {
             LiftStar = false;
