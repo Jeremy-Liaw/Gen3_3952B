@@ -44,31 +44,58 @@ int toggleSide() //* 開程式前要將 toggle 結構轉成直的
   }
   return 0;
 }
+// int UpDownLift() {
+//     int time0 = Brain.Timer.time();
+//     bool first = true;
+//     while(1) {
+//       if(LiftStar) {
+//         if(first) {
+//           first = false;
+//           time0 = Brain.Timer.time();
+//           if(TaskDir)
+//             MyLift.DRLift.spin(forward,12,volt);
+//           else
+//             MyLift.DRLift.spin(forward,-1.7,volt);
+//         } else {
+//           if(Brain.Timer.time() - time0 >= TaskDirTime) {
+//             LiftStar = false;
+//             if(MyLift.DRLift.position(deg) < 300) {
+//               MyLift.DRLift.stop(coast);
+//             } else {
+//               MyLift.DRLift.stop(hold);
+//             }
+//           }          
+//         }
+//       } else {
+//         first = true;
+//       }
+//       wait(20,msec);
+//     }
+// }
+
 int UpDownLift() {
-    int time0 = Brain.Timer.time();
-    bool first = true;
-    while(1) {
-      if(LiftStar) {
-        if(first) {
-          first = false;
-          time0 = Brain.Timer.time();
-          if(TaskDir)
-            MyLift.DRLift.spin(forward,12,volt);
-          else
-            MyLift.DRLift.spin(forward,-1.7,volt);
-        } else {
-          if(Brain.Timer.time() - time0 >= TaskDirTime) {
-            LiftStar = false;
-            if(MyLift.DRLift.position(deg) < 300) {
-              MyLift.DRLift.stop(coast);
-            } else {
-              MyLift.DRLift.stop(hold);
-            }
-          }          
-        }
-      } else {
-        first = true;
+  while(1) {
+    if(LiftStar) {
+      LiftStar = false;
+      if(TaskDir) 
+      {
+        MyLift.DRLift.spin(forward,12,volt);        
+      } 
+      else 
+      {
+        MyLift.DRLift.spin(forward,-1.7,volt);
       }
-      wait(20,msec);
+      wait(TaskDirTime,msec);
+      if(MyLift.DRLift.position(deg) < 300) 
+      {
+        MyLift.DRLift.stop(coast);
+      } 
+      else 
+      {
+        MyLift.DRLift.stop(hold);
+      }
+      
     }
+    wait(20,msec);
+  }
 }

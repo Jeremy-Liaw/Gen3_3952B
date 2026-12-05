@@ -458,8 +458,8 @@ void drive::swingRight(double Goal,double Kp,double Ki,double Kd,int TimeOut,int
 }
 
 void drive::controlMove() {
-  double P3 = controlCurve(deadband(Controller.Axis3.value(),5), 0.8); // -100 ~ +100
-  double P1 = controlCurve(deadband(Controller.Axis1.value(),5), 1);
+  double P3 = controlCurve(deadband(Controller.Axis3.value(),5), 0.3); // -100 ~ +100
+  double P1 = controlCurve(deadband(Controller.Axis1.value(),5), 0.3);
   double LSpeed = toVolt(P3+P1);
   double RSpeed = toVolt(P3-P1);
   // printf("Lift pos = %.2f\n",MyLift.DRLift.position(deg));
